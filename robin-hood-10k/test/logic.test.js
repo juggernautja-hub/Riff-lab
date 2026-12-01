@@ -42,6 +42,11 @@ test('parseDuration accepts watch-style times and rejects junk', () => {
   assert.equal(L.parseDuration('0'), null);
 });
 
+test('a two-digit decimal like 26.50 is ambiguous (watch shows 26:50), so it is rejected', () => {
+  assert.equal(L.parseDuration('26.50'), null);
+  assert.equal(L.parseDuration('26.5'), 1590);
+});
+
 test('formatPace', () => {
   assert.equal(L.formatPace(803), "13'23\"");
   assert.equal(L.formatPace(706), "11'46\"");

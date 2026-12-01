@@ -154,7 +154,7 @@ dialog::backdrop{background:rgba(20,30,20,.55)}
   </div>
   <div class="two">
     <div class="fld"><label for="fMiles">Miles</label><input id="fMiles" inputmode="decimal" placeholder="2.62" autocomplete="off"></div>
-    <div class="fld"><label for="fTime">Time</label><input id="fTime" inputmode="decimal" placeholder="35:14" autocomplete="off"></div>
+    <div class="fld"><label for="fTime">Time</label><input id="fTime" inputmode="text" placeholder="35:14" autocomplete="off" autocapitalize="off"></div>
   </div>
   <div class="pace" id="fPace">Pace shows here</div>
   <div class="fld" style="margin-top:10px"><label>How did it feel?</label>
@@ -246,7 +246,7 @@ function render() {
   $('stCoins').textContent = s.coins.toLocaleString();
   $('stArrows').textContent = s.arrows;
   $('stBadges').textContent = s.badges.length;
-  $('logBtn').disabled = !db;
+  $('logBtn').disabled = !db || !loaded;
   ['week', 'story', 'badges', 'runs'].forEach((t) => $('tab-' + t).setAttribute('aria-selected', String(t === tab)));
   $('panel').innerHTML = ({ week: weekHtml, story: storyHtml, badges: badgesHtml, runs: runsHtml })[tab]();
   if (!world) drawFlat();
@@ -344,21 +344,28 @@ function apply(newRuns, celebrate) {
 
 function banner(msg) { const b = $('banner'); b.textContent = msg || ''; b.hidden = !msg; }
 
+let baseline = false;
 async function boot() {
   render();
   if (world) world.setProgress(0, false, false);
+  const timer = setTimeout(() => banner(loaded ? 'Your saved runs may be out of date. Still trying to reach them…' : "Can't reach your saved runs right now. Still trying…"), 10000);
   const use = window.claude && window.claude.use;
   db = use ? await window.claude.use('db').catch(() => null) : null;
-  if (!db) { banner('Open this page on claude.ai while signed in to load and save your runs.'); render(); return; }
+  if (!db) { clearTimeout(timer); banner('Open this page on claude.ai while signed in to load and save your runs.'); render(); return; }
   col = db.collection('runs');
-  const timer = setTimeout(() => banner(loaded ? 'Your saved runs may be out of date. Still trying to reach them…' : "Can't reach your saved runs right now. Still trying…"), 10000);
   col.onSnapshot((snap) => {
     const list = snap.docs.filter((d) => d.exists).map(clean).filter(Boolean);
-    const first = !loaded; loaded = true;
-    if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); banner(''); }
-    apply(list, !first);
-    if (first && !list.length && !lsGet('sherwood-prologue')) { lsSet('sherwood-prologue', '1'); queue.push({ scene: S.SCENES[0] }); pump(); }
-  }, (e) => { clearTimeout(timer); banner(e && e.code === 'not_granted' ? 'This view can read but not save runs.' : "Can't reach your saved runs right now. Try reloading later."); });
+    const confirmed = !snap.metadata || !snap.metadata.fromCache;
+    loaded = true;
+    if (confirmed) { clearTimeout(timer); banner(''); }
+    // celebrate only against a server-confirmed baseline, never a cached first view
+    apply(list, baseline);
+    if (confirmed && !baseline) {
+      baseline = true;
+      if (!list.length && !lsGet('sherwood-prologue')) { lsSet('sherwood-prologue', '1'); queue.push({ scene: S.SCENES[0] }); pump(); }
+    }
+    render();
+  }, (e) => { clearTimeout(timer); loaded = false; banner("Couldn't load your saved runs. Logging is paused until they load; try reopening the page later."); render(); });
   render();
 }
 
@@ -397,7 +404,7 @@ $('logForm').addEventListener('submit', async (e) => {
   const date = $('fDate').value, miles = parseFloat($('fMiles').value), secs = T.parseDuration($('fTime').value);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return (err.textContent = 'Pick the date of the run.');
   if (!(miles > 0) || miles > 50) return (err.textContent = 'Enter the miles from your watch, like 2.62.');
-  if (!secs) return (err.textContent = 'Enter the time as minutes:seconds, like 35:14.');
+  if (!secs) return (err.textContent = 'Enter the time with a colon, like 35:14 (or 1:05:30).');
   if (!editing && !dupOk && runs.some((r) => r.date === date)) { dupOk = true; $('fSave').textContent = 'Save anyway'; return (err.textContent = 'You already logged a run on ' + fmtDate(date) + '. Save another one?'); }
   const st = $('fStart').value; const body = { date, miles: Math.round(miles * 100) / 100, seconds: secs, feel, note: $('fNote').value.trim().slice(0, 300),
     createdAt: editing ? editing.createdAt : Date.now(), race: date >= T.RACE_DATE && $('fRace').checked };

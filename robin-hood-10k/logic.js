@@ -49,7 +49,7 @@
     const s = String(str || '').trim();
     let m;
     let sec = null;
-    if (/^\d+(\.\d+)?$/.test(s)) sec = Math.round(parseFloat(s) * 60);
+    if (/^\d+(\.\d)?$/.test(s)) sec = Math.round(parseFloat(s) * 60);
     else if ((m = s.match(/^(\d+):(\d{1,2})$/))) { if (+m[2] < 60) sec = +m[1] * 60 + +m[2]; }
     else if ((m = s.match(/^(\d+):(\d{2}):(\d{2})$/))) { if (+m[2] < 60 && +m[3] < 60) sec = +m[1] * 3600 + +m[2] * 60 + +m[3]; }
     return sec && sec > 0 ? sec : null;
