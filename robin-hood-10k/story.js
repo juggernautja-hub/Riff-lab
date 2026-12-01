@@ -14,6 +14,13 @@
     trigger: { name: 'Trigger', species: 'vulture', colors: { main: '#3c46a0', accent: '#c46a4a' }, chapter: 4 },
     nutsy: { name: 'Nutsy', species: 'vulture', colors: { main: '#55525a', accent: '#d08a5a' }, chapter: 4 },
     princejohn: { name: 'Prince John', species: 'lion', colors: { main: '#d6a24a', accent: '#7a2a7a' }, chapter: 4 },
+    toby: { name: 'Toby Turtle', species: 'turtle', colors: { main: '#5aa84a', accent: '#8a5a35' }, chapter: 1 },
+    otto: { name: 'Otto', species: 'hound', colors: { main: '#a8582a', accent: '#c9b48a' }, chapter: 2 },
+    mamabunny: { name: 'Mother Rabbit', species: 'rabbit', colors: { main: '#b99a7a', accent: '#e87ab0' }, chapter: 2 },
+    sisbunny: { name: 'Sis', species: 'rabbit', colors: { main: '#d8c0a8', accent: '#c8322c' }, chapter: 2 },
+    babybunny: { name: 'Tagalong', species: 'rabbit', colors: { main: '#e0c8b0', accent: '#e87ab0' }, chapter: 2 },
+    stork: { name: 'A very tall stork', species: 'stork', colors: { main: '#e8e2d6', accent: '#d8a830' }, chapter: 3 },
+    beggar: { name: 'A blind beggar', species: 'fox', colors: { main: '#5a4632', accent: '#3a3a3a' }, chapter: 2 },
     richard: { name: 'King Richard', species: 'lion', colors: { main: '#c98e3a', accent: '#b8282e' }, chapter: 4 },
   };
 
@@ -40,6 +47,9 @@
     { id: 'tuck-blessing', atStop: 6, chapter: 1, speaker: 'tuck', title: "Friar Tuck's blessing", lines: [
       'Bless your tired legs, the pair of you. Two weeks done.',
       'Here is a friar\'s secret: rest days are not lazy days. The muscles mend while you sleep.' ] },
+    { id: 'toby', atStop: 8, chapter: 1, speaker: 'toby', title: "Toby's lookout", lines: [
+      'I may be slow, but I never stop. That is the secret, you know.',
+      'Eight runs! Even a turtle can see you two are getting faster.' ] },
     { id: 'skippy-bow', atStop: 10, chapter: 1, speaker: 'skippy', title: "Skippy's birthday bow", lines: [
       'You gave me a bow for my birthday, so I made you a target! Ten runs! Can I come to the race?',
       'This week is a recovery week. Even outlaws take it slow sometimes.' ] },
@@ -57,16 +67,22 @@
     { id: 'sheriff-tax', atStop: 19, chapter: 2, speaker: 'sheriff', title: 'Tax day', lines: [
       'Well, well. A runner\'s tax! One coin for every tenth of a mile you have... oh. You keep giving them back to the townsfolk.',
       'Stop that. It is very bad for business.' ] },
+    { id: 'rabbit-family', atStop: 21, chapter: 2, speaker: 'mamabunny', title: 'The rabbit family', lines: [
+      'The Sheriff took our last farthing, and on Skippy\'s birthday too.',
+      'Then a little bag of gold turned up on our doorstep. Every mile you run, another family smiles.' ] },
     { id: 'disguises', atStop: 22, chapter: 2, speaker: 'marian', title: 'Disguises in the market', lines: [
       'A cloak, a basket and a very convincing limp. The Sheriff walked right past us.',
       'Two runs this week and nobody suspects a thing. Let us slip out of town before he counts again.' ] },
+    { id: 'otto', atStop: 25, chapter: 2, speaker: 'otto', title: "Otto's forge", lines: [
+      'Busted leg, but the forge is still hot. Let me look at those shoes of yours.',
+      'Good shoes, good miles. Twenty-five runs! That is honest work.' ] },
     { id: 'tuck-rest', atStop: 24, chapter: 2, speaker: 'tuck', title: 'A quiet week', lines: [
       'Recovery week again. Shorter runs, longer naps, an extra bowl of stew.',
       'The ones who listen to their bodies are the ones still running in April.' ] },
     { id: 'kids-cheer', atStop: 27, chapter: 2, speaker: 'skippy', title: 'The town cheers', lines: [
       'Everybody in Nottingham is talking about you! The church bells rang when you ran past!',
       'Toby says you looked tired. I said heroes are allowed to look tired.' ] },
-    { id: 'ch2-close', atStop: 30, chapter: 2, speaker: 'tuck', title: 'Out of the jail', lines: [
+    { id: 'ch2-close', image: 'assets/courtyard.jpg', atStop: 30, chapter: 2, speaker: 'tuck', title: 'Out of the jail', lines: [
       'The Sheriff threw me in the jail for hiding the poor box, and you two ran the walls till the guards got dizzy!',
       '4.5 miles on your long run. Nottingham is free. Now, about this tournament...' ] },
 
@@ -77,6 +93,9 @@
     { id: 'kluck', atStop: 33, chapter: 3, speaker: 'kluck', title: 'Lady Kluck takes the field', lines: [
       'Marian, dear, nobody runs a crowd like a lady-in-waiting. Stay behind me and keep your knees up!',
       'Robin, you too. Chop chop. These guards will not dodge themselves.' ] },
+    { id: 'stork', atStop: 34, chapter: 3, speaker: 'stork', title: 'A very tall stranger', lines: [
+      'Good day! Just a humble stork from, ah, far away. Here for the archery. Nothing suspicious.',
+      '(The stork has a fox tail. Marian is trying very hard not to laugh.)' ] },
     { id: 'golden-arrow', atStop: 36, chapter: 3, speaker: 'alan', title: 'The Golden Arrow contest', lines: [
       'A five-mile long run! The crowd gasps. Prince John drops his grapes.',
       'The arrow flies true, and two outlaws in disguise win the day.' ] },
@@ -97,7 +116,7 @@
     { id: 'treasury', atStop: 47, chapter: 4, speaker: 'littlejohn', title: 'The treasury', lines: [
       'Bags of gold as far as I can see, and every coin has a name on it. Every tenth of a mile you ran.',
       'Easy now. One big night left.' ] },
-    { id: 'great-escape', atStop: 48, chapter: 4, speaker: 'alan', title: 'The great escape', lines: [
+    { id: 'great-escape', image: 'assets/burning.jpg', atStop: 48, chapter: 4, speaker: 'alan', title: 'The great escape', lines: [
       'Six and a half miles! Over the wall, through the moat and out across the fields with the gold!',
       'That is your longest run of the whole plan. You are ready.' ] },
     { id: 'lying-low', atStop: 51, chapter: 4, speaker: 'tuck', title: 'Lying low', lines: [
@@ -106,7 +125,7 @@
     { id: 'eve-of-battle', atStop: 53, chapter: 4, speaker: 'marian', title: 'The night before', lines: [
       'Every training stop is done. All that is left is the race.',
       'Early to bed, Robin. The bugle sounds at five.' ] },
-    { id: 'finale', atStop: 54, chapter: 4, speaker: 'richard', title: 'The king returns', lines: [
+    { id: 'finale', image: 'assets/celebration.jpg', atStop: 54, chapter: 4, speaker: 'richard', title: 'The king returns', lines: [
       'I have come home to find my kingdom saved, not by knights, but by two runners who would not quit.',
       'Robin Hood and Maid Marian, 6.2 miles, finishers. Ring every bell in Nottingham!' ] },
   ];

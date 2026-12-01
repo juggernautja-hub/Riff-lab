@@ -255,3 +255,13 @@ reworked into that style, giving permission to reproduce it and to make new scen
   coins, blue bar = progress to the castle. Chapters can be browsed with arrows; unreached chapters
   are veiled as locked.
 - Everything else (plan, progress rules, storage, badges, share picture) is unchanged.
+
+### Update: second art pack
+
+- Trigger, Nutsy and King Richard now use the user's own sprites (replacing the ones painted to match).
+- New characters from the user's second sheet: Toby (Sherwood), Mother Rabbit, Sis, Tagalong, Otto and the
+  blind-beggar disguise (Nottingham), and the stork disguise (Tournament). New story scenes: Toby's lookout
+  (stop 8), The rabbit family (21), Otto's forge (25), A very tall stranger (34).
+- Scene art: the night courtyard illustrates freeing Friar Tuck (stop 30), the burning castle illustrates
+  the great escape (48), and the campfire celebration illustrates the finale (54) and becomes an Epilogue
+  map that unlocks after the race.

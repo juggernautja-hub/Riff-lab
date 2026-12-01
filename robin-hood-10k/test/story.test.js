@@ -10,6 +10,19 @@ test('characters are all defined', () => {
   }
 });
 
+test('new characters from the second sheet are defined', () => {
+  for (const id of ['toby', 'otto', 'mamabunny', 'sisbunny', 'babybunny', 'stork', 'beggar']) assert.ok(S.CHARACTERS[id], id);
+});
+
+test('every scene picture and every speaker sprite exists', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  for (const sc of S.SCENES) {
+    if (sc.image) assert.ok(fs.existsSync(path.join(__dirname, '..', sc.image)), sc.image);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', sc.speaker + '.png')), sc.speaker);
+  }
+  for (const id of ['ch2-close', 'great-escape', 'finale']) assert.ok(S.SCENES.find((x) => x.id === id).image, id + ' has art');
+});
+
 test('every chapter has an opener and a closer', () => {
   const at = new Set(S.SCENES.map(s => s.atStop));
   for (const n of [0, 1, 15, 16, 30, 31, 42, 43, 53, 54]) assert.ok(at.has(n), 'scene at ' + n);
