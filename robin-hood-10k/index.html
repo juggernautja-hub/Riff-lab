@@ -1,0 +1,438 @@
+<title>Sherwood Trail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday — a storybook game the two of them check after every run
+   IDEA an illuminated trail map from a Robin Hood picture book: the 3D world is the page
+   PICTURE the live low-poly world, camera on Robin and Marian at their stop
+   COLOUR Sherwood green ground, parchment panel, gold for earned things, Nottingham red for the call to action
+   TYPE Alegreya SC display + Alegreya Sans text
+   LAYOUT phone: world top ~50%, sheet below with next run + Log button; laptop: world left, sheet right */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ecd8,#14201a);--panel:light-dark(#fbf6e9,#1c2a22);--ink:light-dark(#2a1d10,#efe6d0);--soft:light-dark(#6b5a42,#b8ab90);
+--line:light-dark(#dccdab,#33463a);--green:light-dark(#2e6b3a,#7cc28a);--greenf:#2e6b3a;--gold:light-dark(#b8860b,#f2c230);--goldf:#f2c230;
+--red:#b8322a;--chip:light-dark(#efe3c4,#24362b);--lock:light-dark(#d8ceb8,#2b3a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+@media(min-width:900px){.app{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 440px}}
+.world{position:relative;background:#bfe3f2;overflow:hidden}
+#scene{position:absolute;inset:0}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.tag{pointer-events:auto;background:rgba(251,246,233,.92);color:#2a1d10;border:2px solid #6b4428;border-radius:12px;padding:6px 12px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.tag h1{font-size:22px}
+.tag small{display:block;font-size:13px;color:#6b5a42;font-weight:500}
+.count{text-align:right}
+.count b{font:800 26px/1 "Alegreya SC",Georgia,serif;color:var(--red)}
+.share{position:absolute;right:12px;bottom:12px;pointer-events:auto;background:#2e6b3a;color:#fff;border:2px solid #f2c230;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+.hint{position:absolute;left:12px;bottom:14px;font-size:13px;color:#2a1d10;background:rgba(251,246,233,.8);border-radius:8px;padding:2px 8px}
+.flat{position:absolute;inset:0;display:none;padding:56px 12px 12px}
+.flat svg{width:100%;height:100%}
+.sheet{background:var(--panel);border-top:3px solid var(--goldf);overflow-y:auto;overscroll-behavior:contain;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media(min-width:900px){.sheet{border-top:0;border-left:3px solid var(--goldf);padding:22px 24px}}
+.banner{background:#fde8c8;color:#5a2a10;border:1px solid #e0b070;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.chapters i{display:block;height:8px;border-radius:4px;background:var(--lock);overflow:hidden}
+.chapters i span{display:block;height:100%;background:var(--goldf)}
+.chname{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:6px 0 12px}
+.chname h2{font-size:22px;color:var(--green)}
+.chname span{font-size:14px;color:var(--soft);white-space:nowrap}
+.next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--chip);border-radius:14px;padding:12px 14px}
+.next .k{font-size:14px;color:var(--soft)}
+.next .v{font:800 22px/1.1 "Alegreya SC",Georgia,serif}
+.next .s{font-size:14px;color:var(--soft)}
+.log{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:18px;min-height:52px;box-shadow:0 3px 0 #7a1e18}
+.log:active{transform:translateY(2px);box-shadow:0 1px 0 #7a1e18}
+.log:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.stats div{text-align:center;padding:6px 2px;border-bottom:2px solid var(--line)}
+.stats b{display:block;font:800 22px/1.1 "Alegreya SC",Georgia,serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 12px}
+.tabs button{background:none;border:0;padding:10px 10px 8px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lock);font-weight:800;font-size:14px}
+.row .ic.ok{background:var(--goldf);color:#2a1d10}
+.row .t{font-weight:700}
+.row .d{font-size:14px;color:var(--soft)}
+.row .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{border-radius:12px;padding:10px;background:var(--lock);color:var(--soft)}
+.badge.on{background:var(--chip);color:var(--ink);outline:2px solid var(--goldf)}
+.badge b{display:block;font-family:"Alegreya SC",Georgia,serif;font-size:17px;line-height:1.1;margin:4px 0 2px}
+.badge small{font-size:13px;line-height:1.3;display:block}
+.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:800 14px "Alegreya SC",serif}
+.badge.on .medal{background:var(--goldf);color:#2a1d10;box-shadow:inset 0 0 0 3px #b8860b}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.recs div{background:var(--chip);border-radius:10px;padding:8px}
+.recs b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.recs span{font-size:13px;color:var(--soft)}
+.muted{color:var(--soft);font-size:15px}
+details{margin-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+tr.now td{background:var(--chip);font-weight:700}
+dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(20,30,20,.55)}
+.dlg{padding:18px 18px 16px;overflow-y:auto;max-height:calc(100dvh - 24px)}
+.dlg h3{font-size:26px;margin-bottom:10px}
+.fld{display:grid;gap:4px;margin-bottom:12px}
+.fld label{font-weight:700;font-size:15px}
+.fld input,.fld textarea{font:16px "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.feel button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 4px;font-weight:700;min-height:44px}
+.feel button[aria-pressed=true]{background:var(--greenf);border-color:var(--greenf);color:#fff}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.pace{font-size:15px;color:var(--soft)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn.go{background:var(--greenf);border-color:var(--greenf);color:#fff}
+.btn.del{color:var(--red);margin-right:auto}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk input{width:22px;height:22px}
+.speaker{display:flex;gap:10px;align-items:center;margin-bottom:6px;color:var(--green);font-weight:800}
+.speaker i{width:34px;height:34px;border-radius:50%;display:block;border:3px solid var(--goldf)}
+.scene p{font-size:18px;line-height:1.5;margin:0 0 10px}
+.newb{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1d10;color:#fbf6e9;border-radius:12px;padding:10px 14px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
+.shot{width:100%;border-radius:12px;display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <section class="world" aria-label="3D trail map">
+    <div id="scene"></div>
+    <div class="flat" id="flat"></div>
+    <div class="hud">
+      <div class="tag"><h1>Sherwood Trail</h1><small>Road to the Robin Hood 10K</small></div>
+      <div class="tag count"><b id="days">–</b><small id="dayslbl">days to race day</small></div>
+    </div>
+    <span class="hint" id="hint">Drag to explore</span>
+    <button class="share" id="shareBtn" type="button">Share progress</button>
+  </section>
+
+  <section class="sheet">
+    <div class="banner" id="banner" hidden></div>
+    <div class="chapters" id="chbar"></div>
+    <div class="chname"><h2 id="chTitle">Sherwood Forest</h2><span id="stopLbl">Stop 0 of 54</span></div>
+    <div class="next">
+      <div><div class="k" id="nextK">Next run</div><div class="v" id="nextV">–</div><div class="s" id="nextS"></div></div>
+      <button class="log" id="logBtn" type="button">Log a run</button>
+    </div>
+    <div class="stats">
+      <div><b id="stMiles">0</b><span>miles</span></div>
+      <div><b id="stCoins">0</b><span>gold coins</span></div>
+      <div><b id="stArrows">0</b><span>arrows</span></div>
+      <div><b id="stBadges">0</b><span>badges</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-week" aria-selected="true" type="button">This week</button>
+      <button role="tab" id="tab-story" aria-selected="false" type="button">Story</button>
+      <button role="tab" id="tab-badges" aria-selected="false" type="button">Badges</button>
+      <button role="tab" id="tab-runs" aria-selected="false" type="button">Runs</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+</div>
+
+<dialog id="logDlg"><form class="dlg" id="logForm" novalidate>
+  <h3 id="logTitle">Log a run</h3>
+  <div class="two">
+    <div class="fld"><label for="fDate">Date</label><input id="fDate" type="date" required></div>
+    <div class="fld"><label for="fStart">Start time</label><input id="fStart" type="time"></div>
+  </div>
+  <div class="two">
+    <div class="fld"><label for="fMiles">Miles</label><input id="fMiles" inputmode="decimal" placeholder="2.62" autocomplete="off"></div>
+    <div class="fld"><label for="fTime">Time</label><input id="fTime" inputmode="decimal" placeholder="35:14" autocomplete="off"></div>
+  </div>
+  <div class="pace" id="fPace">Pace shows here</div>
+  <div class="fld" style="margin-top:10px"><label>How did it feel?</label>
+    <div class="feel" id="fFeel"><button type="button" data-f="strong">Strong</button><button type="button" data-f="steady" aria-pressed="true">Steady</button><button type="button" data-f="tough">Tough</button></div></div>
+  <div class="two">
+    <div class="fld"><label for="fCal">Calories <span class="muted">(optional)</span></label><input id="fCal" inputmode="numeric"></div>
+    <div class="fld"><label for="fHr">Heart rate <span class="muted">(optional)</span></label><input id="fHr" inputmode="numeric"></div>
+  </div>
+  <div class="fld"><label for="fNote">Note <span class="muted">(optional)</span></label><textarea id="fNote" rows="2" maxlength="300"></textarea></div>
+  <label class="chk" id="fRaceWrap" hidden><input type="checkbox" id="fRace"> This is the Robin Hood 10K</label>
+  <div class="err" id="fErr"></div>
+  <div class="acts"><button type="button" class="btn del" id="fDel" hidden>Delete run</button><button type="button" class="btn" id="fCancel">Cancel</button><button type="submit" class="btn go" id="fSave">Save run</button></div>
+</form></dialog>
+
+<dialog id="sceneDlg"><div class="dlg scene"><div class="speaker" id="scSpeaker"></div><h3 id="scTitle"></h3><div id="scBody"></div><div id="scExtra"></div>
+  <div class="acts"><button type="button" class="btn go" id="scNext">Onward</button></div></div></dialog>
+
+<dialog id="shareDlg"><div class="dlg"><h3>Your progress picture</h3><img class="shot" id="shareImg" alt="Sherwood Trail progress picture">
+  <p class="muted" id="shareNote">Press and hold the picture to save it, then text it to Marian.</p>
+  <div class="acts"><button type="button" class="btn" id="shareClose">Close</button></div></div></dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="logic.js"></script>
+<script src="story.js"></script>
+<script src="world.js"></script>
+<script>
+{
+const T = window.Trail, S = window.Story;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDate = (s, wd) => { const d = pd(s); return (wd ? DAYS[d.getDay()] + ', ' : '') + MONTHS[d.getMonth()] + ' ' + d.getDate(); };
+const plus = (s, k) => { const x = pd(s); x.setDate(x.getDate() + k); return T.todayLocal(x); };
+const mi = (n) => (Math.round(n * 100) / 100).toString();
+const KIND = { easy: 'Easy run', long: 'Long run', race: 'Race day' };
+
+let runs = [], state = T.computeState([], T.todayLocal()), prev = null, db = null, col = null, world = null, tab = 'week', loaded = false;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- world ---------- */
+world = window.SherwoodWorld && window.SherwoodWorld.createWorld($('scene'), {
+  onCharacterTap: (id) => {
+    const ch = S.CHARACTERS[id]; const mine = S.scenesUnlocked(state.stopsDone, state.raceDone).filter((s) => s.speaker === id).pop();
+    toast(ch.name + (mine ? ': "' + mine.lines[0] + '"' : id === 'princejohn' ? ': "Mine. All mine. Every last coin."' : ''));
+  },
+  onStopTap: (i) => {
+    const st = T.STOPS[i - 1]; const done = i === 54 ? state.raceDone : i <= state.stopsDone;
+    toast('Stop ' + i + ' · Week ' + st.week + ' · ' + KIND[st.kind] + ' ' + st.miles + ' mi' + (done ? ' · done' : i === state.stopsDone + 1 ? ' · up next' : ''));
+    world.focusStop(i);
+  },
+});
+if (!world) { $('flat').style.display = 'block'; $('hint').hidden = true; }
+
+function drawFlat() {
+  const pts = T.STOPS.map((s, i) => { const t = i / 53; return [40 + 520 * t, 200 + Math.sin(t * Math.PI * 3) * 120]; });
+  const done = state.raceDone ? 54 : state.stopsDone;
+  $('flat').innerHTML = '<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"><rect width="600" height="400" fill="#6fa548"/>' +
+    '<polyline fill="none" stroke="#cfa766" stroke-width="14" stroke-linecap="round" points="' + pts.map((p) => p.join(',')).join(' ') + '"/>' +
+    pts.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === 53 ? 9 : 5) + '" fill="' + (i < done ? '#f2c230' : '#f4efe2') + '"/>').join('') +
+    (done ? '<circle cx="' + pts[done - 1][0] + '" cy="' + pts[done - 1][1] + '" r="12" fill="#c8642a" stroke="#fff" stroke-width="3"/>' : '') +
+    [['Sherwood', 0], ['Nottingham', 15], ['Golden Arrow', 30], ['Castle', 45]].map(([n, i]) => '<text x="' + pts[i][0] + '" y="' + (pts[i][1] - 22) + '" font-family="Georgia" font-weight="700" font-size="18" fill="#2a1d10">' + n + '</text>').join('') + '</svg>';
+}
+
+/* ---------- render ---------- */
+function render() {
+  const today = T.todayLocal(); const s = state;
+  const d = s.daysToRace;
+  $('days').textContent = d > 0 ? d : d === 0 ? 'Today!' : 'Done';
+  $('dayslbl').textContent = d > 0 ? (d === 1 ? 'day to race day' : 'days to race day') : d === 0 ? 'Race day, Apr 10' : 'Race day was Apr 10';
+  const reach = s.raceDone ? 54 : s.stopsDone;
+  const ends = [15, 30, 42, 54], starts = [0, 15, 30, 42];
+  $('chbar').innerHTML = ends.map((e, i) => { const p = Math.max(0, Math.min(1, (reach - starts[i]) / (e - starts[i]))); return '<i><span style="width:' + (p * 100).toFixed(1) + '%"></span></i>'; }).join('');
+  const chap = S.CHAPTERS[s.chapter];
+  $('chTitle').textContent = (['', 'I', 'II', 'III', 'IV'][s.chapter]) + '. ' + chap.name;
+  $('stopLbl').textContent = 'Stop ' + reach + ' of 54';
+  if (s.raceDone) { $('nextK').textContent = 'The tale is told'; $('nextV').textContent = 'Finishers!'; $('nextS').textContent = 'Keep logging runs for bonus gold.'; }
+  else {
+    const st = s.currentStop;
+    $('nextK').textContent = st.kind === 'race' ? (s.raceUnlocked ? 'Today is the day' : 'The finale') : 'Next stop · ' + st.index + ' of 54';
+    $('nextV').textContent = st.kind === 'race' ? 'Race day · 6.2 mi' : KIND[st.kind] + ' · ' + st.miles + ' mi';
+    $('nextS').textContent = st.kind === 'race' ? 'Saturday, April 10, 5:00 AM' : 'Plan week ' + st.week + (st.label ? ' · ' + st.label : '') + (s.weekCard.week > 0 && s.weekCard.week <= 18 && st.week < s.weekCard.week ? ' · catching up' : '');
+  }
+  $('stMiles').textContent = mi(s.totalMiles);
+  $('stCoins').textContent = s.coins.toLocaleString();
+  $('stArrows').textContent = s.arrows;
+  $('stBadges').textContent = s.badges.length;
+  $('logBtn').disabled = !db;
+  ['week', 'story', 'badges', 'runs'].forEach((t) => $('tab-' + t).setAttribute('aria-selected', String(t === tab)));
+  $('panel').innerHTML = ({ week: weekHtml, story: storyHtml, badges: badgesHtml, runs: runsHtml })[tab]();
+  if (!world) drawFlat();
+}
+
+function weekHtml() {
+  const wc = state.weekCard; const today = T.todayLocal();
+  let head;
+  if (wc.week === 0) head = '<p class="muted">Training starts Monday, Dec 7. Runs you log before then still move you along the trail and earn gold.</p><h3 style="font-size:19px;margin:4px 0">Week 1 plan</h3>';
+  else if (wc.week > 18) head = '<p class="muted">The plan is complete. Any run you log is a bonus run.</p>';
+  else head = '<h3 style="font-size:19px;margin:0 0 2px">Week ' + wc.week + ' of 18 · ' + fmtDate(wc.monday) + ' to ' + fmtDate(plus(wc.monday, 6)) + '</h3>' +
+    (wc.note ? '<p class="muted" style="margin:0 0 4px">This is a ' + esc(wc.note) + ' week' + (wc.note === 'recovery' || wc.note === 'taper' ? ': lighter on purpose, so your legs can catch up.' : '.') + '</p>' : '');
+  const rows = wc.week > 18 ? '' : wc.planned.map((r, i) => {
+    const ok = wc.week > 0 && i < wc.doneCount;
+    return '<div class="row"><span class="ic ' + (ok ? 'ok' : '') + '">' + (ok ? '✓' : i + 1) + '</span><div><div class="t">' + KIND[r.kind] + (r.label ? ' · ' + esc(r.label) : '') + '</div><div class="d">' + (r.kind === 'race' ? 'Saturday 5:00 AM at Walt Disney World' : r.kind === 'long' ? 'Usually the weekend. Slow and steady; walk breaks are fine.' : 'Conversational pace') + '</div></div><span class="n">' + r.miles + ' mi</span></div>';
+  }).join('');
+  const extra = wc.week > 0 && wc.week <= 18 && wc.doneCount > 3 ? '<p class="muted">' + (wc.doneCount - 3) + ' extra run' + (wc.doneCount > 4 ? 's' : '') + ' this week. Nice.</p>' : '';
+  const streak = state.streakWeeks ? '<p class="muted">Streak: ' + state.streakWeeks + ' full week' + (state.streakWeeks > 1 ? 's' : '') + ' in a row.</p>' : '';
+  const plan = '<details><summary>The full 18-week plan</summary><div class="scroll"><table><thead><tr><th>Wk</th><th>Starts</th><th>Easy</th><th>Easy</th><th>Long</th></tr></thead><tbody>' +
+    T.PLAN.map((w) => '<tr class="' + (w.week === wc.week ? 'now' : '') + '"><td>' + w.week + '</td><td>' + fmtDate(w.monday) + '</td><td>' + w.runs[0].miles + '</td><td>' + w.runs[1].miles + '</td><td>' + (w.runs[2].kind === 'race' ? 'Race 6.2' : w.runs[2].miles) + (w.note && w.note !== 'race' ? ' <span class="muted">' + esc(w.note) + '</span>' : '') + '</td></tr>').join('') +
+    '</tbody></table></div><p class="muted">Miles. Recovery weeks are lighter on purpose. If anything hurts beyond normal tiredness, rest and get it checked.</p></details>';
+  return head + rows + extra + streak + plan;
+}
+
+function storyHtml() {
+  const un = S.scenesUnlocked(state.stopsDone, state.raceDone);
+  const next = S.SCENES.find((s) => !un.includes(s));
+  return un.slice().reverse().map((s) => '<button class="row" type="button" data-scene="' + s.id + '"><span class="ic ok">' + (s.atStop || '·') + '</span><div><div class="t">' + esc(s.title) + '</div><div class="d">' + esc(S.CHARACTERS[s.speaker].name) + '</div></div><span class="n">Replay</span></button>').join('') +
+    (next ? '<p class="muted">Next scene unlocks at ' + (next.atStop === 54 ? 'the finish line' : 'stop ' + next.atStop) + '.</p>' : '<p class="muted">Every chapter of the tale is unlocked.</p>');
+}
+
+function badgesHtml() {
+  return '<div class="badges">' + T.BADGES.map((b) => { const on = state.badges.includes(b.id); return '<div class="badge ' + (on ? 'on' : '') + '"><span class="medal">' + (on ? '★' : '?') + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'; }).join('') + '</div>';
+}
+
+function runsHtml() {
+  const r = state.records;
+  const recs = '<div class="recs"><div><b>' + mi(r.longest) + ' mi</b><span>longest run</span></div><div><b>' + (r.fastestPace ? T.formatPace(r.fastestPace) : '–') + '</b><span>best pace</span></div><div><b>' + state.arrows + '</b><span>runs</span></div></div>';
+  if (!runs.length) return recs + '<p class="muted">No runs yet. After your next run, tap Log a run and copy the numbers from your watch.</p>';
+  const asg = Object.fromEntries(state.assignments.map((a) => [a.runId, a]));
+  const sorted = runs.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0)));
+  return recs + sorted.map((x) => { const a = asg[x.id]; const tag = a.bonus ? 'bonus' : a.stopIndex === 54 ? 'race' : 'stop ' + a.stopIndex;
+    return '<button class="row" type="button" data-run="' + esc(x.id) + '"><span class="ic ok">' + (x.feel === 'strong' ? '↑' : x.feel === 'tough' ? '↓' : '→') + '</span><div><div class="t">' + fmtDate(x.date, true) + ' · ' + tag + '</div><div class="d">' + (x.seconds ? T.formatDuration(x.seconds) + ' · ' + T.formatPace(x.seconds / x.miles) + ' /mi' : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div><span class="n">' + mi(x.miles) + ' mi</span></button>'; }).join('');
+}
+
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tab = b.id.slice(4); render(); });
+$('panel').addEventListener('click', (e) => {
+  const sc = e.target.closest('[data-scene]'); if (sc) { const s = S.SCENES.find((x) => x.id === sc.dataset.scene); queue.push({ scene: s }); pump(); return; }
+  const rn = e.target.closest('[data-run]'); if (rn) openForm(runs.find((x) => x.id === rn.dataset.run));
+});
+
+/* ---------- toasts & story dialogs ---------- */
+let tt = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3800); }
+const queue = []; let showing = false;
+function pump() {
+  if (showing || !queue.length) return; showing = true; const it = queue.shift(); const d = $('sceneDlg');
+  const sp = it.scene ? it.scene.speaker : it.speaker; const ch = S.CHARACTERS[sp];
+  $('scSpeaker').innerHTML = '<i style="background:' + ch.colors.main + '"></i>'; $('scSpeaker').append(ch.name);
+  $('scTitle').textContent = it.scene ? it.scene.title : it.title;
+  $('scBody').innerHTML = ''; (it.scene ? it.scene.lines : [it.text]).forEach((l) => { const p = document.createElement('p'); p.textContent = l; $('scBody').append(p); });
+  $('scExtra').innerHTML = (it.badges || []).map((id) => { const b = T.BADGES.find((x) => x.id === id); return '<div class="newb"><span class="medal" style="background:#f2c230;color:#2a1d10">★</span>New badge: ' + esc(b.name) + '</div>'; }).join('');
+  if (it.focus !== undefined && world) world.focusStop(it.focus);
+  d.showModal();
+}
+$('scNext').addEventListener('click', () => $('sceneDlg').close());
+$('sceneDlg').addEventListener('close', () => { showing = false; setTimeout(pump, 150); });
+
+/* ---------- data ---------- */
+function clean(doc) {
+  const x = doc.data() || {};
+  const miles = Number(x.miles), seconds = Number(x.seconds) || 0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date)) || !(miles > 0) || miles > 100) return null;
+  return { id: doc.id, date: String(x.date), miles, seconds, feel: ['strong', 'steady', 'tough'].includes(x.feel) ? x.feel : 'steady', note: x.note ? String(x.note).slice(0, 300) : '',
+    calories: Number(x.calories) || null, hr: Number(x.hr) || null, startHour: Number.isInteger(x.startHour) ? x.startHour : undefined, race: x.race === true, createdAt: Number(x.createdAt) || 0 };
+}
+function apply(newRuns, celebrate) {
+  const before = state, beforeIds = new Set(runs.map((r) => r.id));
+  runs = newRuns; state = T.computeState(runs, T.todayLocal());
+  if (world) world.setProgress(state.stopsDone, state.raceDone, celebrate);
+  render();
+  if (!celebrate) return;
+  const added = runs.filter((r) => !beforeIds.has(r.id));
+  const newBadges = state.badges.filter((b) => !before.badges.includes(b));
+  if (added.length) {
+    const r = added[added.length - 1]; const a = state.assignments.find((x) => x.runId === r.id);
+    const stop = a.bonus ? null : T.STOPS[a.stopIndex - 1];
+    const re = S.reactionFor(r, stop);
+    queue.push({ speaker: re.speaker, title: a.bonus ? 'Bonus run!' : a.stopIndex === 54 ? 'Finish line!' : 'Stop ' + state.stopsDone + ' of 54 reached', text: re.text + ' (+' + Math.floor(r.miles * 10 + 1e-9) + ' gold)', badges: newBadges });
+  } else if (newBadges.length) queue.push({ speaker: 'alan', title: 'New badge', text: 'The ballad grows longer.', badges: newBadges });
+  const was = new Set(S.scenesUnlocked(before.stopsDone, before.raceDone).map((s) => s.id));
+  S.scenesUnlocked(state.stopsDone, state.raceDone).filter((s) => !was.has(s.id)).forEach((s) => queue.push({ scene: s, focus: s.atStop }));
+  setTimeout(pump, 1400);
+}
+
+function banner(msg) { const b = $('banner'); b.textContent = msg || ''; b.hidden = !msg; }
+
+async function boot() {
+  render();
+  if (world) world.setProgress(0, false, false);
+  const use = window.claude && window.claude.use;
+  db = use ? await window.claude.use('db').catch(() => null) : null;
+  if (!db) { banner('Open this page on claude.ai while signed in to load and save your runs.'); render(); return; }
+  col = db.collection('runs');
+  const timer = setTimeout(() => banner(loaded ? 'Your saved runs may be out of date. Still trying to reach them…' : "Can't reach your saved runs right now. Still trying…"), 10000);
+  col.onSnapshot((snap) => {
+    const list = snap.docs.filter((d) => d.exists).map(clean).filter(Boolean);
+    const first = !loaded; loaded = true;
+    if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); banner(''); }
+    apply(list, !first);
+    if (first && !list.length && !lsGet('sherwood-prologue')) { lsSet('sherwood-prologue', '1'); queue.push({ scene: S.SCENES[0] }); pump(); }
+  }, (e) => { clearTimeout(timer); banner(e && e.code === 'not_granted' ? 'This view can read but not save runs.' : "Can't reach your saved runs right now. Try reloading later."); });
+  render();
+}
+
+/* ---------- log form ---------- */
+let editing = null, feel = 'steady', dupOk = false, delArm = false;
+function openForm(run) {
+  editing = run || null; dupOk = false; delArm = false;
+  $('logTitle').textContent = run ? 'Edit run' : 'Log a run';
+  const now = new Date();
+  $('fDate').value = run ? run.date : T.todayLocal();
+  $('fStart').value = run && run.startHour !== undefined ? String(run.startHour).padStart(2, '0') + ':00' : String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  $('fMiles').value = run ? run.miles : ''; $('fTime').value = run && run.seconds ? T.formatDuration(run.seconds) : '';
+  $('fCal').value = run && run.calories ? run.calories : ''; $('fHr').value = run && run.hr ? run.hr : ''; $('fNote').value = run ? run.note : '';
+  $('fRace').checked = !!(run && run.race); feel = run ? run.feel : 'steady'; setFeel();
+  $('fDel').hidden = !run; $('fDel').textContent = 'Delete run'; $('fSave').textContent = 'Save run'; $('fErr').textContent = '';
+  raceVis(); pace(); $('logDlg').showModal();
+}
+function setFeel() { $('fFeel').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === feel))); }
+function raceVis() { $('fRaceWrap').hidden = !($('fDate').value >= T.RACE_DATE); }
+function pace() {
+  const m = parseFloat($('fMiles').value), s = T.parseDuration($('fTime').value);
+  $('fPace').textContent = m > 0 && s ? 'Pace ' + T.formatPace(s / m) + ' per mile' + (s / m > 960 ? ' · runDisney asks for 16:00 or faster on race day' : '') : 'Pace shows here';
+}
+$('logBtn').addEventListener('click', () => openForm(null));
+$('fFeel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { feel = b.dataset.f; setFeel(); } });
+['fMiles', 'fTime'].forEach((id) => $(id).addEventListener('input', pace));
+$('fDate').addEventListener('input', () => { raceVis(); dupOk = false; $('fSave').textContent = 'Save run'; });
+$('fCancel').addEventListener('click', () => $('logDlg').close());
+$('fDel').addEventListener('click', async () => {
+  if (!delArm) { delArm = true; $('fDel').textContent = 'Tap again to delete'; return; }
+  try { await col.doc(editing.id).delete(); $('logDlg').close(); toast('Run deleted. The trail has been redrawn.'); }
+  catch (e) { $('fErr').textContent = 'Could not delete just now. Try again in a moment.'; }
+});
+$('logForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const err = $('fErr'); err.textContent = '';
+  const date = $('fDate').value, miles = parseFloat($('fMiles').value), secs = T.parseDuration($('fTime').value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return (err.textContent = 'Pick the date of the run.');
+  if (!(miles > 0) || miles > 50) return (err.textContent = 'Enter the miles from your watch, like 2.62.');
+  if (!secs) return (err.textContent = 'Enter the time as minutes:seconds, like 35:14.');
+  if (!editing && !dupOk && runs.some((r) => r.date === date)) { dupOk = true; $('fSave').textContent = 'Save anyway'; return (err.textContent = 'You already logged a run on ' + fmtDate(date) + '. Save another one?'); }
+  const st = $('fStart').value; const body = { date, miles: Math.round(miles * 100) / 100, seconds: secs, feel, note: $('fNote').value.trim().slice(0, 300),
+    createdAt: editing ? editing.createdAt : Date.now(), race: date >= T.RACE_DATE && $('fRace').checked };
+  if (st) body.startHour = parseInt(st, 10);
+  const cal = parseInt($('fCal').value, 10), hr = parseInt($('fHr').value, 10); if (cal > 0) body.calories = cal; if (hr > 0) body.hr = hr;
+  $('fSave').disabled = true;
+  try { await col.doc(editing ? editing.id : (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now())).set(body); $('logDlg').close(); }
+  catch (x) { err.textContent = x && x.code === 'not_granted' ? 'This account can view the trail but not save runs.' : 'Could not save just now. Check your connection and try again.'; }
+  finally { $('fSave').disabled = false; }
+});
+
+/* ---------- share picture ---------- */
+$('shareBtn').addEventListener('click', async () => {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#bfe3f2'; g.fillRect(0, 0, 1080, 1350);
+  const img = new Image(); img.src = world ? world.snapshot() : 'data:image/svg+xml,' + encodeURIComponent($('flat').innerHTML);
+  await new Promise((r) => { img.onload = r; img.onerror = r; });
+  if (img.width) { const sc = Math.max(1080 / img.width, 820 / img.height); g.drawImage(img, (1080 - img.width * sc) / 2, (820 - img.height * sc) / 2, img.width * sc, img.height * sc); }
+  g.fillStyle = '#2e6b3a'; g.fillRect(0, 820, 1080, 530); g.fillStyle = '#f2c230'; g.fillRect(0, 820, 1080, 10);
+  const s = state, reach = s.raceDone ? 54 : s.stopsDone;
+  g.fillStyle = '#fbf6e9'; g.font = '800 64px "Alegreya SC", Georgia, serif'; g.fillText('Robin & Marian', 60, 920);
+  g.font = '500 40px "Alegreya Sans", sans-serif'; g.fillText(S.CHAPTERS[s.chapter].name + ' · stop ' + reach + ' of 54', 60, 980);
+  const cells = [[mi(s.totalMiles), 'miles'], [s.coins.toLocaleString(), 'gold coins'], [String(s.arrows), 'runs'], [s.daysToRace > 0 ? String(s.daysToRace) : '0', 'days to go']];
+  cells.forEach(([v, l], i) => { const x = 60 + i * 250; g.fillStyle = '#f2c230'; g.font = '800 72px "Alegreya SC", Georgia, serif'; g.fillText(v, x, 1110); g.fillStyle = '#fbf6e9'; g.font = '500 32px "Alegreya Sans", sans-serif'; g.fillText(l, x, 1155); });
+  const lb = s.badges.length ? T.BADGES.find((b) => b.id === s.badges[s.badges.length - 1]).name : 'First badge coming soon';
+  g.font = '700 36px "Alegreya Sans", sans-serif'; g.fillStyle = '#fbf6e9'; g.fillText('★ ' + lb, 60, 1240);
+  g.font = '500 28px "Alegreya Sans", sans-serif'; g.fillStyle = '#cfe6d2'; g.fillText('Sherwood Trail · Robin Hood 10K · April 10, 2027', 60, 1300);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  const name = 'sherwood-trail-' + T.todayLocal() + '.png';
+  if (dl && blob) { try { await dl.save({ filename: name, data: blob }); toast('Saved. Send it to Marian!'); return; } catch (e) { if (e && e.code === 'declined') return; } }
+  $('shareImg').src = c.toDataURL('image/png'); $('shareDlg').showModal();
+});
+$('shareClose').addEventListener('click', () => $('shareDlg').close());
+
+boot();
+}
+</script>
