@@ -3,7 +3,7 @@
 (function () {
   const CHARACTERS = {
     robin: { name: 'Robin Hood', species: 'fox', colors: { main: '#c8642a', accent: '#3f7d3a' }, chapter: 1 },
-    marian: { name: 'Maid Marian', species: 'vixen', colors: { main: '#d27a3e', accent: '#5b6fc4' }, chapter: 1 },
+    marian: { name: 'Maid Marian', species: 'vixen', colors: { main: '#d27a3e', accent: '#8a4fc4' }, chapter: 1 },
     alan: { name: 'Alan-a-Dale', species: 'rooster', colors: { main: '#c9a227', accent: '#a83a2c' }, chapter: 1 },
     littlejohn: { name: 'Little John', species: 'bear', colors: { main: '#8a5a35', accent: '#c9b48a' }, chapter: 1 },
     tuck: { name: 'Friar Tuck', species: 'badger', colors: { main: '#6d6a66', accent: '#7a5634' }, chapter: 1 },
