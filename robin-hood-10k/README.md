@@ -6,9 +6,10 @@ the Golden Arrow and Prince John's castle as runs are logged.
 
 - `logic.js` – the 18-week plan (starts Mon Dec 7, 2026), trail stops, coins, badges, records
 - `story.js` – characters, Alan-a-Dale's narration, post-run reactions (original writing)
-- `world.js` – the low-poly Three.js (r128) world, built from primitives
+- `pixelworld.js` – the 2D pixel-art storybook map (canvas): chapter scenes, trail coins, sprites, walking animation
+- `assets/` – the user's own pixel art (scenes, character sprites cut from their character sheet), plus a castle scene,
+  vulture guards (Trigger, Nutsy) and King Richard painted to match it
 - `index.html` – the app page, published as a claude.ai Artifact with `db` (runs) and `downloads` (share picture)
-- `dev.html` – local preview of the world only (`?s=<stops done>`), not published
 
 Tests: `node --test robin-hood-10k/test/*.test.js`
 

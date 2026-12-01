@@ -11,7 +11,7 @@
     sheriff: { name: 'The Sheriff of Nottingham', species: 'wolf', colors: { main: '#6e6f78', accent: '#7a3b2e' }, chapter: 2 },
     kluck: { name: 'Lady Kluck', species: 'hen', colors: { main: '#e8e2d6', accent: '#2f7a4a' }, chapter: 3 },
     hiss: { name: 'Sir Hiss', species: 'snake', colors: { main: '#6f9a3a', accent: '#c9a227' }, chapter: 3 },
-    trigger: { name: 'Trigger', species: 'vulture', colors: { main: '#4a4a52', accent: '#c46a4a' }, chapter: 4 },
+    trigger: { name: 'Trigger', species: 'vulture', colors: { main: '#3c46a0', accent: '#c46a4a' }, chapter: 4 },
     nutsy: { name: 'Nutsy', species: 'vulture', colors: { main: '#55525a', accent: '#d08a5a' }, chapter: 4 },
     princejohn: { name: 'Prince John', species: 'lion', colors: { main: '#d6a24a', accent: '#7a2a7a' }, chapter: 4 },
     richard: { name: 'King Richard', species: 'lion', colors: { main: '#c98e3a', accent: '#b8282e' }, chapter: 4 },
@@ -31,7 +31,7 @@
       'They are not ready yet. That is the whole point of a story. Lace up, and let us begin in Sherwood.' ] },
 
     // Chapter I — Sherwood Forest
-    { id: 'ch1-open', atStop: 1, chapter: 1, speaker: 'alan', title: 'Into the greenwood', lines: [
+    { id: 'ch1-open', image: 'assets/sherwood.jpg', atStop: 1, chapter: 1, speaker: 'alan', title: 'Into the greenwood', lines: [
       'First steps under the old oaks. Nobody is timing you here but the squirrels.',
       'Chapter I is about one thing: showing up three times a week until it feels normal.' ] },
     { id: 'little-john', atStop: 3, chapter: 1, speaker: 'littlejohn', title: 'Little John joins up', lines: [
@@ -48,9 +48,12 @@
       'Half the distance to the castle, and the whole forest knows your names. On to Nottingham.' ] },
 
     // Chapter II — Nottingham
-    { id: 'ch2-open', atStop: 16, chapter: 2, speaker: 'alan', title: 'The road to Nottingham', lines: [
+    { id: 'ch2-open', image: 'assets/nottingham.jpg', atStop: 16, chapter: 2, speaker: 'alan', title: 'The road to Nottingham', lines: [
       'The trees thin out, and there stands Nottingham: thatched roofs, empty pockets and a sheriff who never stops counting.',
       'Chapter II builds your long run toward 4.5 miles. Steady wins this town.' ] },
+    { id: 'royal-carriage', atStop: 17, chapter: 2, speaker: 'littlejohn', title: 'The royal carriage', image: 'assets/carriage.jpg', lines: [
+      'Here comes His Royal Greediness, rolling through Sherwood with a chest full of Nottingham\'s taxes.',
+      'Two humble fortune tellers, at your service! By the time that carriage reaches town, the gold will be back where it belongs.' ] },
     { id: 'sheriff-tax', atStop: 19, chapter: 2, speaker: 'sheriff', title: 'Tax day', lines: [
       'Well, well. A runner\'s tax! One coin for every tenth of a mile you have... oh. You keep giving them back to the townsfolk.',
       'Stop that. It is very bad for business.' ] },
@@ -68,7 +71,7 @@
       '4.5 miles on your long run. Nottingham is free. Now, about this tournament...' ] },
 
     // Chapter III — Tournament of the Golden Arrow
-    { id: 'ch3-open', atStop: 31, chapter: 3, speaker: 'alan', title: 'Banners on the meadow', lines: [
+    { id: 'ch3-open', image: 'assets/tournament.jpg', atStop: 31, chapter: 3, speaker: 'alan', title: 'Banners on the meadow', lines: [
       'Striped tents, trumpets, and a golden arrow waiting for the finest archer in England. It is a trap, of course. It always is.',
       'Chapter III takes your long run to 5.5 miles. This is where runners are made.' ] },
     { id: 'kluck', atStop: 33, chapter: 3, speaker: 'kluck', title: 'Lady Kluck takes the field', lines: [
@@ -85,7 +88,7 @@
       'One chapter left. The castle is just over that hill.' ] },
 
     // Chapter IV — The Castle
-    { id: 'ch4-open', atStop: 43, chapter: 4, speaker: 'alan', title: 'The castle on the hill', lines: [
+    { id: 'ch4-open', image: 'assets/castle.png', atStop: 43, chapter: 4, speaker: 'alan', title: 'The castle on the hill', lines: [
       'Moat, towers, a drawbridge with squeaky chains. Inside, a treasury full of Nottingham\'s gold.',
       'Chapter IV is the peak. Long runs of 6 and 6.5 miles, then a taper so you arrive fresh.' ] },
     { id: 'past-the-guards', atStop: 45, chapter: 4, speaker: 'trigger', title: 'Trigger and Nutsy on watch', lines: [

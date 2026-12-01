@@ -239,3 +239,19 @@ specific stops, and a closing scene. Examples:
 - Screen layout details, as long as next run + countdown + log button are
   visible without scrolling on a phone.
 - Graceful fallback if WebGL is unavailable (2D trail map).
+
+## Update 2026-12-01: pixel-art restyle (user request)
+
+The user supplied their own pixel art (a character sheet and four scenes) and asked for the world to be
+reworked into that style, giving permission to reproduce it and to make new scenes and characters.
+
+- The 3D world is replaced by a 2D pixel-art storybook map. Each chapter is one scene with the trail's
+  stops drawn as gold coins along its paths: Sherwood (forest camp), Nottingham (town), Tournament
+  (archery field), and a new castle scene painted to match. The carriage scene illustrates a new story
+  moment, "The royal carriage" (stop 17).
+- Character sprites are cut from the user's sheet. New sprites made to match: Trigger, Nutsy (vulture
+  guards) and King Richard (recolored from Prince John).
+- The HUD in the user's art became live: hearts = this week's runs, slots = latest badges, gems = gold
+  coins, blue bar = progress to the castle. Chapters can be browsed with arrows; unreached chapters
+  are veiled as locked.
+- Everything else (plan, progress rules, storage, badges, share picture) is unchanged.

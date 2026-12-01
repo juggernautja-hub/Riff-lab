@@ -1,125 +1,141 @@
 <title>Sherwood Trail</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday — a storybook game the two of them check after every run
-   IDEA an illuminated trail map from a Robin Hood picture book: the 3D world is the page
-   PICTURE the live low-poly world, camera on Robin and Marian at their stop
-   COLOUR Sherwood green ground, parchment panel, gold for earned things, Nottingham red for the call to action
-   TYPE Alegreya SC display + Alegreya Sans text
-   LAYOUT phone: world top ~50%, sheet below with next run + Log button; laptop: world left, sheet right */
-:root{color-scheme:light dark;
---bg:light-dark(#f4ecd8,#14201a);--panel:light-dark(#fbf6e9,#1c2a22);--ink:light-dark(#2a1d10,#efe6d0);--soft:light-dark(#6b5a42,#b8ab90);
---line:light-dark(#dccdab,#33463a);--green:light-dark(#2e6b3a,#7cc28a);--greenf:#2e6b3a;--gold:light-dark(#b8860b,#f2c230);--goldf:#f2c230;
---red:#b8322a;--chip:light-dark(#efe3c4,#24362b);--lock:light-dark(#d8ceb8,#2b3a31)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday — a pixel-art adventure the two of them check after every run
+   IDEA a 16-bit Robin Hood game: their own scenes are the map, the HUD is their real training
+   PICTURE the pixel scene of the current chapter, Robin and Marian standing on their stop
+   COLOUR night-navy frame from the character sheet, gold trim, Sherwood green, Nottingham red call to action
+   TYPE Pixelify Sans for game text + Nunito for reading
+   LAYOUT phone: scene top ~52%, panel below with next run + Log button; laptop: scene left, panel right */
+:root{color-scheme:dark;--bg:#141b27;--panel:#1b2433;--ink:#f3ead2;--soft:#a9b3c4;--line:#2e3a4e;--gold:#e8b62c;--goldd:#8a6512;
+--green:#6cc04a;--greenf:#3f8a34;--red:#c8392c;--chip:#232e40;--lock:#2a3446;--blue:#3f8fd8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.px{font-family:"Pixelify Sans",monospace;line-height:1.1;margin:0;letter-spacing:.01em}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{height:100%;display:grid;grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+.frame{border:3px solid var(--gold);box-shadow:inset 0 0 0 2px #3a2a08,0 0 0 2px #0c1018;border-radius:6px}
+.app{height:100%;display:grid;grid-template-rows:minmax(0,52%) minmax(0,1fr)}
 @media(min-width:900px){.app{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 440px}}
-.world{position:relative;background:#bfe3f2;overflow:hidden}
+.world{position:relative;background:#141b27;overflow:hidden}
 #scene{position:absolute;inset:0}
-.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
-.tag{pointer-events:auto;background:rgba(251,246,233,.92);color:#2a1d10;border:2px solid #6b4428;border-radius:12px;padding:6px 12px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.tag h1{font-size:22px}
-.tag small{display:block;font-size:13px;color:#6b5a42;font-weight:500}
-.count{text-align:right}
-.count b{font:800 26px/1 "Alegreya SC",Georgia,serif;color:var(--red)}
-.share{position:absolute;right:12px;bottom:12px;pointer-events:auto;background:#2e6b3a;color:#fff;border:2px solid #f2c230;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
-.hint{position:absolute;left:12px;bottom:14px;font-size:13px;color:#2a1d10;background:rgba(251,246,233,.8);border-radius:8px;padding:2px 8px}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));pointer-events:none}
+.bar{background:rgba(14,18,26,.9);padding:6px 8px;display:grid;gap:4px;pointer-events:auto}
+.bar .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hearts{display:flex;gap:2px}
+.hearts svg,.slot svg,.gem svg{display:block}
+.prog{height:9px;width:clamp(90px,26vw,170px);background:#0a0e15;border:2px solid #cfd6e2;border-radius:3px;overflow:hidden}
+.prog span{display:block;height:100%;background:linear-gradient(#7cc0ff,#2f7fd0)}
+.slots{display:flex;gap:4px}
+.slot{width:26px;height:26px;border:2px solid var(--gold);background:#0a0e15;display:grid;place-items:center;border-radius:3px}
+.gem{display:flex;align-items:center;gap:4px;font:700 17px "Pixelify Sans",monospace;color:#d8f5c8}
+.days{background:rgba(14,18,26,.9);padding:6px 10px;text-align:center;pointer-events:auto}
+.days b{display:block;font:700 24px/1 "Pixelify Sans",monospace;color:var(--gold)}
+.days small{font:500 12px "Pixelify Sans",monospace;color:#cfd6e2}
+.pxnav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(14,18,26,.88);border:2px solid var(--gold);border-radius:6px;padding:2px;max-width:calc(100% - 140px)}
+.pxnav button{background:none;border:0;color:var(--gold);font:700 16px "Pixelify Sans",monospace;min-width:36px;min-height:36px}
+.pxnav button:disabled{opacity:.3}
+.pxname{font:500 13px "Pixelify Sans",monospace;color:#f3ead2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share{position:absolute;right:8px;bottom:10px;pointer-events:auto;background:var(--greenf);color:#fff;border:2px solid var(--gold);border-radius:6px;padding:8px 10px;font:700 14px "Pixelify Sans",monospace;min-height:40px}
+.hint{display:none}
 .flat{position:absolute;inset:0;display:none;padding:56px 12px 12px}
 .flat svg{width:100%;height:100%}
-.sheet{background:var(--panel);border-top:3px solid var(--goldf);overflow-y:auto;overscroll-behavior:contain;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-@media(min-width:900px){.sheet{border-top:0;border-left:3px solid var(--goldf);padding:22px 24px}}
-.banner{background:#fde8c8;color:#5a2a10;border:1px solid #e0b070;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.sheet{background:var(--panel);border-top:3px solid var(--gold);overflow-y:auto;overscroll-behavior:contain;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media(min-width:900px){.sheet{border-top:0;border-left:3px solid var(--gold);padding:22px 24px}}
+.banner{background:#3a2a10;color:#ffe2a8;border:2px solid var(--gold);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:15px}
 .chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:4px}
-.chapters i{display:block;height:8px;border-radius:4px;background:var(--lock);overflow:hidden}
-.chapters i span{display:block;height:100%;background:var(--goldf)}
-.chname{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:6px 0 12px}
-.chname h2{font-size:22px;color:var(--green)}
-.chname span{font-size:14px;color:var(--soft);white-space:nowrap}
-.next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--chip);border-radius:14px;padding:12px 14px}
+.chapters i{display:block;height:8px;border-radius:2px;background:var(--lock);overflow:hidden}
+.chapters i span{display:block;height:100%;background:var(--gold)}
+.chname{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline;margin:8px 0 12px}
+.chname h2{font-size:20px;color:var(--gold)}
+.chname span{font:500 14px "Pixelify Sans",monospace;color:var(--soft);white-space:nowrap}
+.next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--chip);padding:12px 14px}
 .next .k{font-size:14px;color:var(--soft)}
-.next .v{font:800 22px/1.1 "Alegreya SC",Georgia,serif}
+.next .v{font:700 21px/1.15 "Pixelify Sans",monospace}
 .next .s{font-size:14px;color:var(--soft)}
-.log{background:var(--red);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:18px;min-height:52px;box-shadow:0 3px 0 #7a1e18}
-.log:active{transform:translateY(2px);box-shadow:0 1px 0 #7a1e18}
+.log{background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:6px;padding:12px 16px;font:700 18px "Pixelify Sans",monospace;min-height:52px;box-shadow:0 4px 0 #5a160f}
+.log:active{transform:translateY(3px);box-shadow:0 1px 0 #5a160f}
 .log:disabled{opacity:.5}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 .stats div{text-align:center;padding:6px 2px;border-bottom:2px solid var(--line)}
-.stats b{display:block;font:800 22px/1.1 "Alegreya SC",Georgia,serif;font-variant-numeric:tabular-nums}
+.stats b{display:block;font:700 22px/1.1 "Pixelify Sans",monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stats span{font-size:13px;color:var(--soft)}
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 12px}
-.tabs button{background:none;border:0;padding:10px 10px 8px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lock);font-weight:800;font-size:14px}
-.row .ic.ok{background:var(--goldf);color:#2a1d10}
-.row .t{font-weight:700}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin:4px 0 12px}
+.tabs button{background:none;border:0;padding:10px 9px 8px;font:700 15px "Pixelify Sans",monospace;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .ic{width:28px;height:28px;border-radius:3px;display:grid;place-items:center;background:var(--lock);font:700 14px "Pixelify Sans",monospace}
+.row .ic.ok{background:var(--gold);color:#2a1d10}
+.row .ic img{width:28px;height:28px;object-fit:contain}
+.row .t{font-weight:800}
 .row .d{font-size:14px;color:var(--soft)}
-.row .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.row .n{white-space:nowrap;font:700 15px "Pixelify Sans",monospace}
 button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.badge{border-radius:12px;padding:10px;background:var(--lock);color:var(--soft)}
-.badge.on{background:var(--chip);color:var(--ink);outline:2px solid var(--goldf)}
-.badge b{display:block;font-family:"Alegreya SC",Georgia,serif;font-size:17px;line-height:1.1;margin:4px 0 2px}
+.badge{border-radius:6px;padding:10px;background:var(--lock);color:var(--soft);border:2px solid transparent}
+.badge.on{background:var(--chip);color:var(--ink);border-color:var(--gold)}
+.badge b{display:block;font:700 16px/1.15 "Pixelify Sans",monospace;margin:6px 0 2px}
 .badge small{font-size:13px;line-height:1.3;display:block}
-.medal{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:800 14px "Alegreya SC",serif}
-.badge.on .medal{background:var(--goldf);color:#2a1d10;box-shadow:inset 0 0 0 3px #b8860b}
+.medal{width:30px;height:30px;display:grid;place-items:center}
 .recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.recs div{background:var(--chip);border-radius:10px;padding:8px}
-.recs b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.recs div{background:var(--chip);border-radius:6px;padding:8px}
+.recs b{display:block;font:700 18px "Pixelify Sans",monospace}
 .recs span{font-size:13px;color:var(--soft)}
 .muted{color:var(--soft);font-size:15px}
 details{margin-top:14px}
-summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-tr.now td{background:var(--chip);font-weight:700}
-dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
-dialog::backdrop{background:rgba(20,30,20,.55)}
-.dlg{padding:18px 18px 16px;overflow-y:auto;max-height:calc(100dvh - 24px)}
-.dlg h3{font-size:26px;margin-bottom:10px}
+tr.now td{background:var(--chip);font-weight:800;color:var(--gold)}
+dialog{border:3px solid var(--gold);border-radius:8px;padding:0;background:var(--panel);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 0 0 3px #0c1018}
+dialog::backdrop{background:rgba(6,9,14,.7)}
+.dlg{padding:18px 18px 16px;overflow-y:auto;max-height:calc(100dvh - 30px)}
+.dlg h3{font-size:24px;margin-bottom:10px;color:var(--gold)}
 .fld{display:grid;gap:4px;margin-bottom:12px}
-.fld label{font-weight:700;font-size:15px}
-.fld input,.fld textarea{font:16px "Alegreya Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.fld label{font-weight:800;font-size:15px}
+.fld input,.fld textarea{font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.fld input:focus,.fld textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.feel button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 4px;font-weight:700;min-height:44px}
-.feel button[aria-pressed=true]{background:var(--greenf);border-color:var(--greenf);color:#fff}
-.err{color:var(--red);font-size:14px;min-height:1em}
+.feel button{border:2px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 4px;font:700 15px "Pixelify Sans",monospace;min-height:44px}
+.feel button[aria-pressed=true]{background:var(--greenf);border-color:var(--gold);color:#fff}
+.err{color:#ff8a7a;font-size:14px;min-height:1em}
 .pace{font-size:15px;color:var(--soft)}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
-.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
-.btn.go{background:var(--greenf);border-color:var(--greenf);color:#fff}
-.btn.del{color:var(--red);margin-right:auto}
-.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.btn{border:2px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 16px;font:700 15px "Pixelify Sans",monospace;min-height:44px}
+.btn.go{background:var(--greenf);border-color:var(--gold);color:#fff}
+.btn.del{color:#ff8a7a;margin-right:auto}
+.chk{display:flex;gap:8px;align-items:center;font-weight:800}
 .chk input{width:22px;height:22px}
-.speaker{display:flex;gap:10px;align-items:center;margin-bottom:6px;color:var(--green);font-weight:800}
-.speaker i{width:34px;height:34px;border-radius:50%;display:block;border:3px solid var(--goldf)}
+.scimg{display:block;width:100%;border-radius:4px;margin:-4px 0 12px;border:2px solid #0c1018;image-rendering:auto}
+.speaker{display:flex;gap:12px;align-items:flex-end;margin-bottom:8px}
+.speaker img{height:84px;width:auto;image-rendering:auto}
+.speaker span{font:700 16px "Pixelify Sans",monospace;color:var(--green)}
 .scene p{font-size:18px;line-height:1.5;margin:0 0 10px}
-.newb{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1d10;color:#fbf6e9;border-radius:12px;padding:10px 14px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
-.shot{width:100%;border-radius:12px;display:block}
+.newb{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:6px;padding:8px 10px;margin-top:8px;font:700 15px "Pixelify Sans",monospace;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0c1018;color:#f3ead2;border:2px solid var(--gold);border-radius:6px;padding:10px 14px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
+.shot{width:100%;border-radius:6px;display:block}
+@media(max-width:420px){.slots{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div class="app">
-  <section class="world" aria-label="3D trail map">
+  <section class="world" aria-label="Pixel trail map">
     <div id="scene"></div>
     <div class="flat" id="flat"></div>
     <div class="hud">
-      <div class="tag"><h1>Sherwood Trail</h1><small>Road to the Robin Hood 10K</small></div>
-      <div class="tag count"><b id="days">–</b><small id="dayslbl">days to race day</small></div>
+      <div class="bar frame">
+        <div class="top"><div class="hearts" id="hearts" title="This week's runs"></div><div class="slots" id="slots" title="Latest badges"></div><div class="gem" title="Gold coins returned to Nottingham"><svg width="12" height="18" viewBox="0 0 6 9" shape-rendering="crispEdges"><path fill="#1d5a2a" d="M2 0h2v1h1v1h1v5H5v1H4v1H2V8H1V7H0V2h1V1h1z"/><path fill="#3fc060" d="M2 1h2v1h1v5H4v1H2V7H1V2h1z"/><path fill="#b8ffc8" d="M2 2h1v3H2z"/></svg><span id="gems">0</span></div></div>
+        <div class="prog" title="Progress to the castle"><span id="prog" style="width:0%"></span></div>
+      </div>
+      <div class="days frame"><b id="days">–</b><small id="dayslbl">days to go</small></div>
     </div>
-    <span class="hint" id="hint">Drag to explore</span>
-    <button class="share" id="shareBtn" type="button">Share progress</button>
+    <span class="hint" id="hint"></span>
+    <button class="share" id="shareBtn" type="button">Share</button>
   </section>
 
   <section class="sheet">
@@ -178,10 +194,9 @@ dialog::backdrop{background:rgba(20,30,20,.55)}
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="logic.js"></script>
 <script src="story.js"></script>
-<script src="world.js"></script>
+<script src="pixelworld.js"></script>
 <script>
 {
 const T = window.Trail, S = window.Story;
@@ -194,6 +209,9 @@ const fmtDate = (s, wd) => { const d = pd(s); return (wd ? DAYS[d.getDay()] + ',
 const plus = (s, k) => { const x = pd(s); x.setDate(x.getDate() + k); return T.todayLocal(x); };
 const mi = (n) => (Math.round(n * 100) / 100).toString();
 const KIND = { easy: 'Easy run', long: 'Long run', race: 'Race day' };
+const HEART = (on) => '<svg width="16" height="14" viewBox="0 0 8 7" shape-rendering="crispEdges"><path fill="#2a0a0a" d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z"/><path fill="' + (on ? '#e8323a' : '#3a4256') + '" d="M1 1h2v1h2V1h2v3H6v1H5v1H3V5H2V4H1z"/>' + (on ? '<path fill="#ffb0b0" d="M2 1h1v1H2z"/>' : '') + '</svg>';
+const STAR = (on, px) => '<svg width="' + (px || 22) + '" height="' + (px || 22) + '" viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="' + (on ? '#5a3d08' : '#1a2130') + '" d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z"/><path fill="' + (on ? '#f2c230' : '#3a4558') + '" d="M4 1h1v2h1v1h2v1H7v2H6V6H3v1H2V5H1V4h2V3h1z"/>' + (on ? '<path fill="#fff2b0" d="M4 2h1v2H4z"/>' : '') + '</svg>';
+const LINES = { trigger: 'Halt! Who goes there? ...Oh. Joggers. Carry on.', nutsy: 'Is it lunchtime yet? I have been guarding since breakfast.', princejohn: 'Mine. All mine. Every last coin.', richard: 'Well run, my outlaws. Nottingham is yours again.', hiss: 'I sssee everything from up here.', kluck: 'Knees up, dears! Chop chop!' };
 
 let runs = [], state = T.computeState([], T.todayLocal()), prev = null, db = null, col = null, world = null, tab = 'week', loaded = false;
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -203,7 +221,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 world = window.SherwoodWorld && window.SherwoodWorld.createWorld($('scene'), {
   onCharacterTap: (id) => {
     const ch = S.CHARACTERS[id]; const mine = S.scenesUnlocked(state.stopsDone, state.raceDone).filter((s) => s.speaker === id).pop();
-    toast(ch.name + (mine ? ': "' + mine.lines[0] + '"' : id === 'princejohn' ? ': "Mine. All mine. Every last coin."' : ''));
+    toast(ch.name + ': "' + (mine ? mine.lines[0] : LINES[id] || 'Run well, friends!') + '"');
   },
   onStopTap: (i) => {
     const st = T.STOPS[i - 1]; const done = i === 54 ? state.raceDone : i <= state.stopsDone;
@@ -227,8 +245,13 @@ function drawFlat() {
 function render() {
   const today = T.todayLocal(); const s = state;
   const d = s.daysToRace;
-  $('days').textContent = d > 0 ? d : d === 0 ? 'Today!' : 'Done';
-  $('dayslbl').textContent = d > 0 ? (d === 1 ? 'day to race day' : 'days to race day') : d === 0 ? 'Race day, Apr 10' : 'Race day was Apr 10';
+  $('days').textContent = d > 0 ? d : d === 0 ? 'GO!' : 'Done';
+  $('dayslbl').textContent = d > 0 ? (d === 1 ? 'day to go' : 'days to go') : d === 0 ? 'race day' : 'race run';
+  const wkc = s.weekCard; const lit = wkc.week > 0 && wkc.week <= 18 ? Math.min(3, wkc.doneCount) : 0;
+  $('hearts').innerHTML = [0, 1, 2].map((i) => HEART(i < lit)).join('');
+  $('slots').innerHTML = [0, 1, 2].map((i) => { const id = s.badges[s.badges.length - 1 - i]; return '<span class="slot">' + (id ? STAR(true, 18) : '') + '</span>'; }).join('');
+  $('gems').textContent = String(s.coins).padStart(4, '0');
+  $('prog').style.width = ((s.raceDone ? 54 : s.stopsDone) / 54 * 100).toFixed(1) + '%';
   const reach = s.raceDone ? 54 : s.stopsDone;
   const ends = [15, 30, 42, 54], starts = [0, 15, 30, 42];
   $('chbar').innerHTML = ends.map((e, i) => { const p = Math.max(0, Math.min(1, (reach - starts[i]) / (e - starts[i]))); return '<i><span style="width:' + (p * 100).toFixed(1) + '%"></span></i>'; }).join('');
@@ -274,12 +297,12 @@ function weekHtml() {
 function storyHtml() {
   const un = S.scenesUnlocked(state.stopsDone, state.raceDone);
   const next = S.SCENES.find((s) => !un.includes(s));
-  return un.slice().reverse().map((s) => '<button class="row" type="button" data-scene="' + s.id + '"><span class="ic ok">' + (s.atStop || '·') + '</span><div><div class="t">' + esc(s.title) + '</div><div class="d">' + esc(S.CHARACTERS[s.speaker].name) + '</div></div><span class="n">Replay</span></button>').join('') +
+  return un.slice().reverse().map((s) => '<button class="row" type="button" data-scene="' + s.id + '"><span class="ic"><img alt="" src="assets/' + s.speaker + '.png"></span><div><div class="t">' + esc(s.title) + '</div><div class="d">' + esc(S.CHARACTERS[s.speaker].name) + '</div></div><span class="n">Replay</span></button>').join('') +
     (next ? '<p class="muted">Next scene unlocks at ' + (next.atStop === 54 ? 'the finish line' : 'stop ' + next.atStop) + '.</p>' : '<p class="muted">Every chapter of the tale is unlocked.</p>');
 }
 
 function badgesHtml() {
-  return '<div class="badges">' + T.BADGES.map((b) => { const on = state.badges.includes(b.id); return '<div class="badge ' + (on ? 'on' : '') + '"><span class="medal">' + (on ? '★' : '?') + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'; }).join('') + '</div>';
+  return '<div class="badges">' + T.BADGES.map((b) => { const on = state.badges.includes(b.id); return '<div class="badge ' + (on ? 'on' : '') + '"><span class="medal">' + STAR(on, 28) + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>'; }).join('') + '</div>';
 }
 
 function runsHtml() {
@@ -305,10 +328,12 @@ const queue = []; let showing = false;
 function pump() {
   if (showing || !queue.length) return; showing = true; const it = queue.shift(); const d = $('sceneDlg');
   const sp = it.scene ? it.scene.speaker : it.speaker; const ch = S.CHARACTERS[sp];
-  $('scSpeaker').innerHTML = '<i style="background:' + ch.colors.main + '"></i>'; $('scSpeaker').append(ch.name);
+  $('scSpeaker').innerHTML = '<img alt="" src="assets/' + sp + '.png"><span></span>'; $('scSpeaker').querySelector('span').textContent = ch.name;
+  const old = document.querySelector('.scimg'); if (old) old.remove();
+  if (it.scene && it.scene.image) { const im = document.createElement('img'); im.className = 'scimg'; im.alt = ''; im.src = it.scene.image; $('scSpeaker').before(im); }
   $('scTitle').textContent = it.scene ? it.scene.title : it.title;
   $('scBody').innerHTML = ''; (it.scene ? it.scene.lines : [it.text]).forEach((l) => { const p = document.createElement('p'); p.textContent = l; $('scBody').append(p); });
-  $('scExtra').innerHTML = (it.badges || []).map((id) => { const b = T.BADGES.find((x) => x.id === id); return '<div class="newb"><span class="medal" style="background:#f2c230;color:#2a1d10">★</span>New badge: ' + esc(b.name) + '</div>'; }).join('');
+  $('scExtra').innerHTML = (it.badges || []).map((id) => { const b = T.BADGES.find((x) => x.id === id); return '<div class="newb">' + STAR(true, 22) + 'New badge: ' + esc(b.name) + '</div>'; }).join('');
   if (it.focus !== undefined && world) world.focusStop(it.focus);
   d.showModal();
 }
@@ -419,19 +444,19 @@ $('logForm').addEventListener('submit', async (e) => {
 /* ---------- share picture ---------- */
 $('shareBtn').addEventListener('click', async () => {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
-  g.fillStyle = '#bfe3f2'; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = '#141b27'; g.fillRect(0, 0, 1080, 1350);
   const img = new Image(); img.src = world ? world.snapshot() : 'data:image/svg+xml,' + encodeURIComponent($('flat').innerHTML);
   await new Promise((r) => { img.onload = r; img.onerror = r; });
   if (img.width) { const sc = Math.max(1080 / img.width, 820 / img.height); g.drawImage(img, (1080 - img.width * sc) / 2, (820 - img.height * sc) / 2, img.width * sc, img.height * sc); }
-  g.fillStyle = '#2e6b3a'; g.fillRect(0, 820, 1080, 530); g.fillStyle = '#f2c230'; g.fillRect(0, 820, 1080, 10);
+  g.fillStyle = '#1b2433'; g.fillRect(0, 820, 1080, 530); g.fillStyle = '#e8b62c'; g.fillRect(0, 820, 1080, 10); g.fillRect(0, 1340, 1080, 10);
   const s = state, reach = s.raceDone ? 54 : s.stopsDone;
-  g.fillStyle = '#fbf6e9'; g.font = '800 64px "Alegreya SC", Georgia, serif'; g.fillText('Robin & Marian', 60, 920);
-  g.font = '500 40px "Alegreya Sans", sans-serif'; g.fillText(S.CHAPTERS[s.chapter].name + ' · stop ' + reach + ' of 54', 60, 980);
+  g.fillStyle = '#fbf6e9'; g.font = '800 64px "Pixelify Sans", monospace'; g.fillText('Robin & Marian', 60, 920);
+  g.font = '500 40px "Pixelify Sans", monospace'; g.fillText(S.CHAPTERS[s.chapter].name + ' · stop ' + reach + ' of 54', 60, 980);
   const cells = [[mi(s.totalMiles), 'miles'], [s.coins.toLocaleString(), 'gold coins'], [String(s.arrows), 'runs'], [s.daysToRace > 0 ? String(s.daysToRace) : '0', 'days to go']];
-  cells.forEach(([v, l], i) => { const x = 60 + i * 250; g.fillStyle = '#f2c230'; g.font = '800 72px "Alegreya SC", Georgia, serif'; g.fillText(v, x, 1110); g.fillStyle = '#fbf6e9'; g.font = '500 32px "Alegreya Sans", sans-serif'; g.fillText(l, x, 1155); });
+  cells.forEach(([v, l], i) => { const x = 60 + i * 250; g.fillStyle = '#f2c230'; g.font = '800 72px "Pixelify Sans", monospace'; g.fillText(v, x, 1110); g.fillStyle = '#fbf6e9'; g.font = '500 32px "Pixelify Sans", monospace'; g.fillText(l, x, 1155); });
   const lb = s.badges.length ? T.BADGES.find((b) => b.id === s.badges[s.badges.length - 1]).name : 'First badge coming soon';
-  g.font = '700 36px "Alegreya Sans", sans-serif'; g.fillStyle = '#fbf6e9'; g.fillText('★ ' + lb, 60, 1240);
-  g.font = '500 28px "Alegreya Sans", sans-serif'; g.fillStyle = '#cfe6d2'; g.fillText('Sherwood Trail · Robin Hood 10K · April 10, 2027', 60, 1300);
+  g.font = '700 36px "Pixelify Sans", monospace'; g.fillStyle = '#fbf6e9'; g.fillText('★ ' + lb, 60, 1240);
+  g.font = '500 28px "Pixelify Sans", monospace'; g.fillStyle = '#a9b3c4'; g.fillText('Sherwood Trail · Robin Hood 10K · April 10, 2027', 60, 1300);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
   const name = 'sherwood-trail-' + T.todayLocal() + '.png';
