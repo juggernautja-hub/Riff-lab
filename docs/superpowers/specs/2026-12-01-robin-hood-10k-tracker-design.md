@@ -1,7 +1,7 @@
 # Sherwood Trail: Robin Hood 10K Training Tracker — Design
 
 Date: 2026-12-01
-Status: draft, awaiting approval
+Status: awaiting approval
 
 ## Intent and why
 
@@ -33,8 +33,8 @@ average, so pace is already fine; the gap is **distance and durability**.
   along the trail and unlocks story moments.
 - A built-in 18-week plan that safely takes them from ~2.5 mi to a comfortable
   6.2 mi by race day, mapped onto the four chapters.
-- Both of them can open the same link on their own phones and see the same
-  progress.
+- Run history is stored safely on claude.ai (not just in one browser), and a
+  "Share progress" picture lets the user send their wife updates.
 - Feels like a little adventure, not a spreadsheet: characters, narration,
   rewards, a countdown to race day.
 
@@ -59,11 +59,13 @@ average, so pace is already fine; the gap is **distance and durability**.
 
 ## Constraints
 
-- **Access:** a private Artifact's shared database is readable by signed-in
-  claude.ai members/invited guests, and writable at Contributor level and up.
-  So the user's wife needs her own claude.ai sign-in and to be invited to the
-  page to see it on her phone. (Open question below.)
-
+- **Access (decided):** the user's wife has no claude.ai account, so only the
+  user opens and logs in the tracker. She sees it on the user's phone, and a
+  **"Share progress" button** saves a progress picture (trail position,
+  chapter, miles, countdown, latest badge) that the user can text her. The
+  shared database is still used, so history survives phone resets and works
+  from any device the user signs in on. If she gets an account later, she can
+  be invited with no rebuild.
 - Delivered as a **private claude.ai Artifact page** (approach chosen by the
   user), using the page's shared **database capability** for run storage so both
   phones see the same data. Source also committed to this repo in its own
@@ -92,6 +94,7 @@ average, so pace is already fine; the gap is **distance and durability**.
 - Include extra story elements and characters from Disney's *Robin Hood*.
 - They always run together → one shared log.
 - Approach 1 (Artifact + shared storage).
+- Wife has no claude.ai account: user logs; share-a-picture button for her.
 
 ## Proposed (Claude's calls, user may correct)
 
@@ -147,8 +150,8 @@ Easy runs are conversational; walk breaks are always allowed (runDisney's
   progress (anti-goal: nothing punishing).
 - The plan lives **in code** (a data table), not editable in the app; Claude
   changes it on request.
-- Either phone can log. If a run already exists for the same date, the form
-  asks "Already logged a run today — add another?" to avoid duplicates.
+- If a run already exists for the same date, the form asks "Already logged a
+  run today — add another?" to avoid duplicates.
 
 ### Run entry (phone form)
 
